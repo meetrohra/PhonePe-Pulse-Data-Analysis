@@ -1,0 +1,16 @@
+{
+  "name": "PhonePe Pulse Purple",
+  "dataColors": [
+    "#5F259F",
+    "#E85B8B",
+    "#F4A340",
+    "#27A69A",
+    "#4C78A8",
+    "#9B6BCC",
+    "#7A8798",
+    "#D45087"
+  ],
+  "background": "#F5F6FA",
+  "foreground": "#20243A",
+  "tableAccent": "#5F259F"
+}

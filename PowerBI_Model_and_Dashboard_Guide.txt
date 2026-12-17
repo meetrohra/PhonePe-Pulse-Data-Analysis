@@ -1,0 +1,78 @@
+POWER BI DATA MODEL — IMPLEMENTATION
+
+Load the nine CSVs in this package:
+TopUser, TopTransaction, MapUser, MapTransaction,
+AggregatedUser, AggregatedTransaction, DimState, DimGeography, DimPeriod.
+
+Relationships (all active, one-to-many, single direction from dimension to fact):
+DimPeriod[PeriodKey] -> [PeriodKey] on all six fact tables.
+DimState[State] -> [State] on all six fact tables.
+DimGeography[GeoKey] -> [GeoKey] on TopUser, TopTransaction, MapUser, MapTransaction.
+
+Do not create relationships between the dimension tables. Avoid bi-directional filtering.
+Hide technical keys from report view after relationships are created.
+
+Important grain distinctions:
+- MapTransaction: state-district-year-quarter transaction count and amount.
+- TopTransaction: top-district transaction listing, same general grain but not guaranteed
+  to be a complete substitute for MapTransaction.
+- MapUser: state-district-year-quarter registered-user counts.
+- TopUser: top-district registered-user listing.
+- AggregatedTransaction: state-year-quarter-transaction-type.
+- AggregatedUser: state-year-quarter-device-brand.
+Never append these tables together: their grains and measures differ.
+For overall transaction KPIs use MapTransaction only.
+For transaction-type visuals use AggregatedTransaction.
+For overall user KPI use MapUser for one selected period only; it is a period snapshot.
+For brand breakdown use AggregatedUser.
+
+Power BI field categories:
+DimState[State] = State/Province (or equivalent geographic category).
+DimGeography[District] = County (may require state context / shape map for ambiguity).
+DimPeriod[QuarterStart] = Date.
+Sort DimPeriod[Period] by DimPeriod[PeriodKey].
+Sort DimPeriod[QuarterLabel] by DimPeriod[Quarter].
+
+REPORT PAGE BLUEPRINT
+1. Executive Overview
+   KPI cards: Total Transaction Count, Total Transaction Amount, Average Transaction Value,
+   Registered Users (selected/latest period).
+   Line chart: amount by DimPeriod[Period].
+   Bar chart: transaction amount by State.
+   Slicers: Year, Quarter, State.
+
+2. Transaction Analysis
+   Clustered bar: amount by transaction type.
+   Bar: count by transaction type.
+   Line: transaction amount by quarter.
+   Slicers: Year, Quarter, State, Transaction Type.
+
+3. Geographic Analysis
+   Filled map / Azure Maps: State colored by transaction amount.
+   Bubble map: District sized by transaction count.
+   Bar: Top 10 districts by amount.
+   Slicers: Year, Quarter, State.
+
+4. User Analysis
+   KPI: registered users in selected period.
+   Bar: registered users by State.
+   Bar: device brand user counts.
+   Line: registered users by period (interpret as snapshots, not cumulative adds).
+   Slicers: Year, Quarter, State, Brand.
+
+5. Top Performers
+   Top 10 states by transaction amount and count.
+   Top 10 districts by amount, count, and registered users.
+   Use Top N visual filter, not a hard-coded top-10 dataset.
+
+6. Growth & Trends
+   Line: quarterly transaction amount and count.
+   KPI: YoY transaction amount growth, YoY count growth, transaction amount CAGR.
+   Compare same quarter year-over-year where quarter context exists.
+
+SLICERS / DROPDOWNS
+Year, Quarter, State, District, Transaction Type, Brand, Period, State (map context),
+Metric selector (optional disconnected table), Top N selector (optional disconnected table).
+The dataset only supports the six core dimensions above. It does not contain explicit age,
+gender, payment method, customer revenue/profit, or demographic fields. Do not create
+unsupported filters or insights.

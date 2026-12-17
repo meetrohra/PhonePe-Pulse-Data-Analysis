@@ -1,0 +1,67 @@
+-- Create measures in Power BI. These measures intentionally use one fact table per metric.
+Total Transaction Count = SUM(MapTransaction[trans_counts])
+Total Transaction Amount = SUM(MapTransaction[amount])
+Average Transaction Value = DIVIDE([Total Transaction Amount], [Total Transaction Count])
+
+-- Registered users are a snapshot, so select a period; do not sum across multiple periods.
+Registered Users (Selected Period) = SUM(MapUser[registered_user_counts])
+
+-- Optional dynamic latest available period in the current Year/Quarter selection.
+Registered Users (Latest Available Period) =
+VAR LatestKey =
+    CALCULATE(MAX(DimPeriod[PeriodKey]), REMOVEFILTERS(DimPeriod[Quarter]))
+RETURN
+    CALCULATE(
+        SUM(MapUser[registered_user_counts]),
+        DimPeriod[PeriodKey] = LatestKey
+    )
+
+Transaction Type Count = SUM(AggregatedTransaction[trans_counts])
+Transaction Type Amount = SUM(AggregatedTransaction[amount])
+Brand User Count = SUM(AggregatedUser[user_counts])
+
+Previous Year Transaction Amount =
+CALCULATE(
+    [Total Transaction Amount],
+    FILTER(
+        ALL(DimPeriod),
+        DimPeriod[Year] = MAX(DimPeriod[Year]) - 1
+            && DimPeriod[Quarter] = MAX(DimPeriod[Quarter])
+    )
+)
+YoY Transaction Amount Growth % =
+DIVIDE(
+    [Total Transaction Amount] - [Previous Year Transaction Amount],
+    [Previous Year Transaction Amount]
+)
+
+Previous Year Transaction Count =
+CALCULATE(
+    [Total Transaction Count],
+    FILTER(
+        ALL(DimPeriod),
+        DimPeriod[Year] = MAX(DimPeriod[Year]) - 1
+            && DimPeriod[Quarter] = MAX(DimPeriod[Quarter])
+    )
+)
+YoY Transaction Count Growth % =
+DIVIDE(
+    [Total Transaction Count] - [Previous Year Transaction Count],
+    [Previous Year Transaction Count]
+)
+
+Transaction Amount CAGR % =
+VAR FirstYear = MINX(ALLSELECTED(DimPeriod[Year]), DimPeriod[Year])
+VAR LastYear = MAXX(ALLSELECTED(DimPeriod[Year]), DimPeriod[Year])
+VAR FirstValue =
+    CALCULATE([Total Transaction Amount], REMOVEFILTERS(DimPeriod), DimPeriod[Year] = FirstYear)
+VAR LastValue =
+    CALCULATE([Total Transaction Amount], REMOVEFILTERS(DimPeriod), DimPeriod[Year] = LastYear)
+VAR NumberOfYears = LastYear - FirstYear
+RETURN
+    IF(NumberOfYears > 0 && FirstValue > 0 && LastValue >= 0,
+       POWER(DIVIDE(LastValue, FirstValue), DIVIDE(1, NumberOfYears)) - 1)
+
+-- Optional ranking measures
+State Transaction Amount Rank =
+RANKX(ALL(DimState[State]), [Total Transaction Amount], , DESC, DENSE)

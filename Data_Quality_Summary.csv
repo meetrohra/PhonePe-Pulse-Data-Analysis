@@ -1,0 +1,7 @@
+Table,Rows,Columns,Missing cells,Duplicate rows,Distinct states,Min year,Max year,Quarter values
+TopUser,5920,8,0,0,36,2018,2022,"1, 2, 3, 4"
+TopTransaction,5920,9,0,0,36,2018,2022,"1, 2, 3, 4"
+MapUser,14640,8,0,0,36,2018,2022,"1, 2, 3, 4"
+MapTransaction,14636,9,0,0,36,2018,2022,"1, 2, 3, 4"
+AggregatedUser,6732,8,0,0,36,2018,2022,"1, 2, 3, 4"
+AggregatedTransaction,3594,8,0,0,36,2018,2022,"1, 2, 3, 4"

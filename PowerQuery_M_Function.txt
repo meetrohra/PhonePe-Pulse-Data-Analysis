@@ -1,0 +1,12 @@
+// Power Query M starter: update FolderPath to the folder containing the CSV files.
+// Each query reads a CSV, promotes headers, removes the old index column, and applies types.
+let
+    FolderPath = "C:\PhonePe_Pulse_Full_Project\",
+    ReadCsv = (FileName as text) as table =>
+        let
+            Source = Csv.Document(File.Contents(FolderPath & FileName),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+            Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
+            DropIndex = if Table.HasColumns(Headers, "Unnamed: 0") then Table.RemoveColumns(Headers,{"Unnamed: 0"}) else Headers
+        in DropIndex
+in
+    ReadCsv

@@ -1,0 +1,52 @@
+PHONEPE PULSE — POWER BI STARTER PACKAGE
+
+Included:
+- Six cleaned fact tables (source row-level content retained; Unnamed: 0 removed)
+- DimState.csv
+- DimGeography.csv
+- DimPeriod.csv
+- Data_Quality_Summary.csv
+- DAX_Measures.txt
+
+IMPORTANT MODELING NOTES
+1. Do not append/merge all six fact tables into one table. They have different grains.
+2. Load all CSV files using Home > Get data > Text/CSV.
+3. Create these relationships (single-direction, dimension to fact):
+   - DimPeriod[PeriodKey] 1:* to each fact table's [PeriodKey]
+   - DimGeography[GeoKey] 1:* to TopUser[GeoKey], TopTransaction[GeoKey],
+     MapUser[GeoKey], and MapTransaction[GeoKey]
+   - DimState[State] 1:* to AggregatedUser[State] and AggregatedTransaction[State]
+4. Do NOT relate DimGeography to DimState as well; that can create ambiguous filter paths.
+5. Use MapTransaction for district-level transaction map and MapUser for district-level user map.
+6. Use AggregatedTransaction for transaction-type breakdown and AggregatedUser for brand breakdown.
+7. Use TopTransaction and TopUser for the supplied top-district tables.
+8. The two map tables have different row counts (MapUser 14,640; MapTransaction 14,636).
+   This is a source-data coverage difference; do not fabricate the four absent records.
+9. State labels have been made presentation-friendly. District labels have had a trailing
+   word "district" removed for consistent geography matching. Source metric values are retained.
+10. The source covers 2018–2022 and quarters 1–4. The source files have no missing cells
+    or exact duplicate rows in this inspection.
+
+SUGGESTED REPORT PAGES
+A. Executive Overview: KPI cards for transaction amount, transaction count, registered users,
+   average transaction value; line chart by Year/Quarter; state slicer.
+B. Transaction Insights: transaction type bar chart, transaction amount by state, quarterly trend.
+C. Geo Insights: map using State or District, size/color by transaction amount/count; year/quarter slicers.
+D. User Insights: registered users by state, brand distribution, user trend.
+E. Top Performers: top 10 states/districts by amount, count and registered users.
+F. Growth & Trends: YoY amount/count growth and CAGR cards.
+
+SUGGESTED SLICERS (10+)
+Year, Quarter, State, District, Transaction Type, Brand, Period, State, metric selector
+(if implemented), and Top N selector (if implemented). Only use fields present in the data.
+There is no explicit age-group, payment-type, demographic, or revenue/profit field in these
+six files; do not claim those analyses unless additional data is supplied.
+
+MAP NOTE
+For reliable district maps, use a suitable district boundary/shape map or Azure Maps with
+recognized geographic fields. State-level Filled Map is generally simpler. Set Data Category
+for State and District appropriately and test ambiguous district names with State context.
+
+CURRENCY NOTE
+The source column is named amount. Confirm its unit from the dataset documentation before
+formatting as ₹ or describing it as revenue. Transaction amount is not necessarily PhonePe revenue.
